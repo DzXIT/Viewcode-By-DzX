@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Downloader - DzX MD</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            color: #fff;
+            background: #000;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        #video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: -1;
+            object-fit: cover;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 90%;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 105, 180, 0.5);
+            text-align: center;
+            margin: 20px;
+        }
+        
+        .profile {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            overflow: hidden;
+            border: 3px solid #ff69b4;
+            box-shadow: 0 0 20px #ff69b4;
+            transition: transform 0.3s ease;
+        }
+        
+        .profile:hover {
+            transform: scale(1.05);
+        }
+        
+        .profile img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ff69b4, #9370db, #00bfff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+            animation: glow 2s infinite alternate;
+        }
+        
+        p {
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #f0f0f0;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        input[type="url"] {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        input[type="url"]:focus {
+            border-color: #ff69b4;
+            box-shadow: 0 0 15px rgba(255, 105, 180, 0.5);
+        }
+        
+        input[type="url"]::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(45deg, #ff69b4, #9370db);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+            margin: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn:before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg, 
+                rgba(255,255,255,0) 0%, 
+                rgba(255,255,255,0.1) 50%, 
+                rgba(255,255,255,0) 100%
+            );
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 105, 180, 0.6);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn-download {
+            background: linear-gradient(45deg, #00bfff, #9370db);
+            box-shadow: 0 5px 15px rgba(0, 191, 255, 0.4);
+        }
+        
+        .btn-download:hover {
+            box-shadow: 0 8px 20px rgba(0, 191, 255, 0.6);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+        }
+        
+        .success {
+            display: block;
+            border: 2px solid #00ff7f;
+            box-shadow: 0 0 15px rgba(0, 255, 127, 0.3);
+        }
+        
+        .error {
+            display: block;
+            border: 2px solid #ff4500;
+            box-shadow: 0 0 15px rgba(255, 69, 0, 0.3);
+        }
+        
+        .instructions {
+            margin-top: 40px;
+            text-align: left;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #ff69b4;
+        }
+        
+        .instructions h3 {
+            color: #ff69b4;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .credits {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #ff69b4;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+            }
+            to {
+                text-shadow: 0 0 20px rgba(255, 105, 180, 0.8), 0 0 30px rgba(255, 105, 180, 0.6);
+            }
+        }
+        
+        @keyframes shine {
+            0% {
+                transform: translateX(-100%) rotate(45deg);
+            }
+            100% {
+                transform: translateX(100%) rotate(45deg);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            .profile {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .btn {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <video id="video-background" autoplay muted loop>
+        <source src="https://files.catbox.moe/rhm470.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    <div class="overlay"></div>
+    
+    <div class="container">
+        <div class="profile">
+            <img src="https://files.catbox.moe/lyk1c1.png" alt="Profil">
+        </div>
+        
+        <h1>HTML Downloader</h1>
+        <p>Download halaman web lengkap dengan HTML, CSS, JavaScript, dan gambar dalam satu file HTML</p>
+        
+        <div class="input-group">
+            <input type="url" id="url-input" placeholder="Masukkan URL website (contoh: https://example.com)" autocomplete="off">
+        </div>
+        
+        <button class="btn" id="fetch-btn">
+            <i class="fas fa-download"></i> Ambil Konten
+        </button>
+        <a class="btn btn-download" id="download-btn" style="display:none;">
+            <i class="fas fa-file-download"></i> Download HTML
+        </a>
+        
+        <div class="result" id="result"></div>
+        
+        <div class="instructions">
+            <h3>Cara Menggunakan:</h3>
+            <ol>
+                <li>Masukkan URL website yang ingin Anda download</li>
+                <li>Klik tombol "Ambil Konten"</li>
+                <li>Tunggu hingga proses selesai</li>
+                <li>Klik tombol "Download HTML" untuk menyimpan file</li>
+            </ol>
+            <p><strong>Catatan:</strong> Beberapa website mungkin memiliki kebijakan keamanan yang mencegah pengambilan konten secara langsung.</p>
+        </div>
+        
+        <div class="credits">
+            <p>Dibuat oleh <strong>DzX MD</strong> © 2025</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlInput = document.getElementById('url-input');
+            const fetchBtn = document.getElementById('fetch-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const resultDiv = document.getElementById('result');
+            
+            fetchBtn.addEventListener('click', fetchWebsiteContent);
+            downloadBtn.addEventListener('click', downloadHTML);
+            
+            async function fetchWebsiteContent() {
+                const url = urlInput.value.trim();
+                
+                if (!url) {
+                    showResult('Silakan masukkan URL yang valid', 'error');
+                    return;
+                }
+                
+                // Tampilkan loading state
+                fetchBtn.innerHTML = '<span class="loading"></span> Memproses...';
+                fetchBtn.disabled = true;
+                
+                showResult('Mengambil konten website...', 'loading');
+                
+                try {
+                    // Menggunakan proxy CORS untuk menghindari masalah CORS
+                    const proxyUrl = 'https://api.allorigins.win/raw?url=';
+                    const targetUrl = url.startsWith('http') ? url : `https://${url}`;
+                    
+                    const response = await fetch(proxyUrl + encodeURIComponent(targetUrl), {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const htmlContent = await response.text();
+                    
+                    // Simpan konten untuk diunduh nanti
+                    window.htmlContent = htmlContent;
+                    
+                    // Tampilkan tombol download
+                    downloadBtn.style.display = 'inline-block';
+                    
+                    showResult('Konten berhasil diambil! Klik tombol Download HTML untuk menyimpan.', 'success');
+                    
+                } catch (error) {
+                    console.error('Error:', error);
+                    showResult(`Gagal mengambil konten: ${error.message}. Coba lagi atau gunakan website lain.`, 'error');
+                } finally {
+                    // Kembalikan state tombol
+                    fetchBtn.innerHTML = '<i class="fas fa-download"></i> Ambil Konten';
+                    fetchBtn.disabled = false;
+                }
+            }
+            
+            function downloadHTML() {
+                if (!window.htmlContent) {
+                    showResult('Tidak ada konten untuk diunduh', 'error');
+                    return;
+                }
+                
+                try {
+                    // Membuat blob dari konten HTML
+                    const blob = new Blob([window.htmlContent], { type: 'text/html' });
+                    const url = URL.createObjectURL(blob);
+                    
+                    // Membuat elemen a untuk download
+                    const a = document.createElement('a');
+                    a.href = url;
+                    
+                    // Mendapatkan nama domain untuk nama file
+                    try {
+                        const domain = new URL(urlInput.value).hostname;
+                        a.download = `${domain}_downloaded.html`;
+                    } catch {
+                        a.download = 'website_downloaded.html';
+                    }
+                    
+                    // Trigger download
+                    document.body.appendChild(a);
+                    a.click();
+                    
+                    // Cleanup
+                    setTimeout(() => {
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }, 100);
+                    
+                    showResult('File berhasil diunduh!', 'success');
+                    
+                } catch (error) {
+                    console.error('Error downloading:', error);
+                    showResult('Gagal mengunduh file', 'error');
+                }
+            }
+            
+            function showResult(message, type) {
+                resultDiv.textContent = message;
+                resultDiv.className = 'result';
+                
+                if (type === 'success') {
+                    resultDiv.classList.add('success');
+                } else if (type === 'error') {
+                    resultDiv.classList.add('error');
+                }
+                
+                resultDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
